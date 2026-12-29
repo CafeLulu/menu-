@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Café Lulú | Administración</title>
+<style>
+:root {
+  --orange:#ed7923;
+  --light:#fff1e5;
+  --bg:#f7f6f3;
+  --white:#fff;
+  --text:#302b27;
+  --muted:#938a82;
+  --border:#eee8e2;
+  --green:#27865b;
+  --red:#c64d43;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+button{cursor:pointer;font:inherit}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:235px;background:white;padding:25px 17px;
+ border-right:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:35px}
+.logo{
+ width:43px;height:43px;background:var(--orange);
+ color:white;border-radius:13px;
+ display:grid;place-items:center;font-size:24px;font-weight:bold;
+}
+.brand h2{font-size:19px;margin:0}
+.brand small{color:var(--muted)}
+.nav-title{font-size:11px;color:#aaa;margin:20px 10px 10px}
+.nav button{
+ display:block;width:100%;padding:13px;
+ border:0;background:white;text-align:left;
+ border-radius:10px;color:#665d55;margin-bottom:5px;
+}
+.nav button.active,.nav button:hover{
+ background:var(--light);color:#b95b16;font-weight:bold;
+}
+.main{flex:1;min-width:0}
+.topbar{
+ height:70px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 30px;
+}
+.topbar small{color:var(--muted)}
+.user{
+ width:38px;height:38px;background:var(--light);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--orange);font-weight:bold;
+}
+.content{padding:30px;max-width:1450px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.heading{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;margin-bottom:25px;
+}
+.heading h1{font-size:27px;margin:0 0 7px}
+.heading p{color:var(--muted);margin:0}
+.primary{
+ background:var(--orange);color:white;border:0;
+ border-radius:9px;padding:12px 17px;font-weight:bold;
+}
+.stats{
+ display:grid;grid-template-columns:repeat(4,1fr);
+ gap:15px;margin-bottom:22px;
+}
+.card,.panel{
+ background:white;border:1px solid var(--border);
+ border-radius:13px;padding:19px;
+}
+.card small{color:var(--muted)}
+.card h2{font-size:26px;margin:15px 0 5px}
+.icon{
+ float:right;background:var(--light);
+ color:var(--orange);padding:10px;border-radius:10px;
+}
+.good{color:var(--green)!important}
+.dashboard-grid{
+ display:grid;grid-template-columns:1.3fr .8fr;gap:17px;
+}
+.panel{margin-bottom:17px}
+.panel-head{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:17px;
+}
+.panel-head h3{font-size:16px;margin:0}
+.link{
+ border:0;background:none;color:var(--orange);font-weight:bold;
+}
+.tables{
+ display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+}
+.table{
+ border:1px solid var(--border);border-radius:11px;
+ text-align:center;padding:15px 5px;
+}
+.table strong{display:block;margin:7px 0}
+.table small{font-size:11px;color:var(--muted)}
+.table.free{background:#f1faf5}
+.table.busy{background:#fff5eb;border-color:#f2c89f}
+.table .symbol{font-size:23px}
+.orders{display:grid;gap:12px}
+.order{
+ border:1px solid var(--border);
+ border-radius:10px;padding:13px;
+}
+.order-top,.order-bottom{
+ display:flex;justify-content:space-between;gap:8px;
+ align-items:center;
+}
+.order-desc{font-size:13px;color:#81776e;margin:9px 0}
+.order-bottom{font-size:12px;color:var(--muted)}
+.tag{
+ background:var(--light);color:#b85b16;
+ border-radius:20px;padding:5px 9px;font-size:11px;
+}
+.tag.green{background:#e8f6ed;color:var(--green)}
+.tag.gray{background:#f0efed;color:#777}
+.activity{display:grid;gap:17px}
+.activity div{font-size:13px}
+.activity small{display:block;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{
+ padding:14px 10px;text-align:left;
+ border-bottom:1px solid var(--border);font-size:13px;
+}
+th{color:var(--muted);font-weight:normal}
+.table-scroll{overflow-x:auto}
+.notice{
+ padding:13px;background:#fff7e9;border:1px solid #f2dfc3;
+ border-radius:9px;font-size:12px;color:#94602a;margin-bottom:18px;
+}
+.filters{display:flex;gap:7px;flex-wrap:wrap}
+.filter{
+ padding:8px 12px;background:white;
+ border:1px solid var(--border);border-radius:8px;
+}
+.filter.active{background:var(--light);border-color:var(--orange)}
+@media(max-width:900px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .dashboard-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:13px}
+ .brand{margin-bottom:12px}
+ .nav{display:flex;overflow-x:auto;gap:4px}
+ .nav-title{display:none}
+ .nav button{white-space:nowrap;width:auto;padding:10px}
+ .topbar{height:55px;padding:0 15px}
+ .content{padding:19px 13px}
+ .heading h1{font-size:22px}
+ .heading p{font-size:12px}
+ .stats{gap:9px}
+ .card{padding:13px}
+ .card h2{font-size:21px}
+ .tables{grid-template-columns:repeat(5,76px);overflow-x:auto}
+ .panel{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">L</div>
+  <div>
+   <h2>Café Lulú</h2>
+   <small>Administración</small>
+  </div>
+ </div>
+
+ <div class="nav-title">MENÚ PRINCIPAL</div>
+ <nav class="nav">
+  <button class="active" onclick="openPage('inicio',this)">⌂ Inicio</button>
+  <button onclick="openPage('pedidos',this)">▤ Pedidos</button>
+  <button onclick="openPage('mesas',this)">▦ Mesas</button>
+  <button onclick="openPage('productos',this)">☕ Productos</button>
+  <button onclick="openPage('caja',this)">＄ Caja</button>
+ </nav>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <small>Café Lulú / <span id="sectionName">Inicio</span></small>
+ <div class="user">L</div>
+</header>
+
+<div class="content">
+
+<!-- INICIO -->
+<section class="page active" id="inicio">
+ <div class="heading">
+  <div>
+   <h1>¡Hola! Bienvenido 👋</h1>
+   <p>Este es el resumen de tu cafetería.</p>
+  </div>
+  <button class="primary" onclick="openPageByName('pedidos')">+ Pedidos</button>
+ </div>
+
+ <div class="stats">
+  <div class="card">
+   <span class="icon">$</span>
+   <small>Ventas de hoy</small>
+   <h2>$128.500</h2>
+   <small class="good">↑ 12% respecto a ayer</small>
+  </div>
+  <div class="card">
+   <span class="icon">▤</span>
+   <small>Pedidos de hoy</small>
+   <h2>24</h2>
+   <small>3 pendientes</small>
+  </div>
+  <div class="card">
+   <span class="icon">▦</span>
+   <small>Mesas ocupadas</small>
+   <h2>2 / 5</h2>
+   <small>3 disponibles</small>
+  </div>
+  <div class="card">
+   <span class="icon">☕</span>
+   <small>Productos activos</small>
+   <h2>18</h2>
+   <small>2 con poco stock</small>
+  </div>
+ </div>
+
+ <div class="dashboard-grid">
+  <div>
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Estado de las mesas</h3>
+     <button class="link" onclick="openPageByName('mesas')">Ver todas →</button>
+    </div>
+    <div class="tables">
+     <div class="table busy"><div class="symbol">♟</div><strong>Mesa 1</strong><small>Ocupada</small></div>
+     <div class="table free"><div class="symbol">♙</div><strong>Mesa 2</strong><small>Disponible</small></div>
+     <div class="table busy"><div class="symbol">♟</div><strong>Mesa 3</strong><small>Ocupada</small></div>
+     <div class="table free"><div class="symbol">♙</div><strong>Mesa 4</strong><small>Disponible</small></div>
+     <div class="table free"><div class="symbol">♙</div><strong>Mesa 5</strong><small>Disponible</small></div>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="panel-head">
+     <h3>Pedidos recientes</h3>
+     <button class="link" onclick="openPageByName('pedidos')">Ver todos →</button>
+    </div>
+    <div class="orders">
+     <div class="order">
+      <div class="order-top"><b>#1024 · Mesa 1</b><span class="tag">Pendiente</span></div>
+      <div class="order-desc">2 × Café con leche · 1 × Medialuna</div>
+      <div class="order-bottom"><span>QR · Hace 2 min</span><b>$8.500</b></div>
+     </div>
+     <div class="order">
+      <div class="order-top"><b>#1023 · Mesa 3</b><span class="tag green">Listo</span></div>
+      <div class="order-desc">1 × Cappuccino · 1 × Budín</div>
+      <div class="order-bottom"><span>Barra · Hace 8 min</span><b>$7.200</b></div>
+     </div>
+     <div class="order">
+      <div class="order-top"><b>#1022 · Para llevar</b><span class="tag gray">Entregado</span></div>
+      <div class="order-desc">2 × Espresso doble</div>
+      <div class="order-bottom"><span>Barra · Hace 15 min</span><b>$5.000</b></div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div>
+   <div class="panel">
+    <div class="panel-head"><h3>Actividad reciente</h3><small>Hoy</small></div>
+    <div class="activity">
+     <div>🛎️ <b>Nuevo pedido recibido</b><small>Pedido #1024 · Mesa 1</small></div>
+     <div>☕ <b>Pedido listo</b><small>Pedido #1023 · Mesa 3</small></div>
+     <div>💳 <b>Pago registrado</b><small>Pedido #1022 · Mercado Pago</small></div>
+    </div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>Resumen de caja</h3><small>Hoy</small></div>
+    <p>💵 Efectivo <b style="float:right">$72.500</b></p>
+    <p>📱 Mercado Pago <b style="float:right">$56.000</b></p>
+    <hr style="border:0;border-top:1px solid #eee">
+    <h3>Total <span style="float:right;color:#ed7923">$128.500</span></h3>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PEDIDOS -->
+<section class="page" id="pedidos">
+ <div class="heading">
+  <div><h1>Pedidos</h1><p>Pedidos de barra y código QR.</p></div>
+  <button class="primary" onclick="alert('Función disponible en la siguiente etapa')">+ Nuevo pedido</button>
+ </div>
+ <div class="notice">DEMOSTRACIÓN: pedidos ficticios. Todavía no están conectados a Supabase.</div>
+ <div class="panel">
+  <div class="panel-head"><h3>Todos los pedidos</h3></div>
+  <div class="orders">
+   <div class="order">
+    <div class="order-top"><b>#1024 · Mesa 1 · QR</b><span class="tag">Pendiente</span></div>
+    <div class="order-desc">2 Café con leche · 1 Medialuna</div>
+    <div class="order-bottom"><span>Pago pendiente · Mercado Pago</span><b>$8.500</b></div>
+   </div>
+   <div class="order">
+    <div class="order-top"><b>#1023 · Mesa 3 · Barra</b><span class="tag green">Listo</span></div>
+    <div class="order-desc">1 Cappuccino · 1 Budín</div>
+    <div class="order-bottom"><span>Pagado · Efectivo</span><b>$7.200</b></div>
+   </div>
+   <div class="order">
+    <div class="order-top"><b>#1022 · Para llevar · Barra</b><span class="tag gray">Entregado</span></div>
+    <div class="order-desc">2 Espresso doble</div>
+    <div class="order-bottom"><span>Pagado · Mercado Pago</span><b>$5.000</b></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- MESAS -->
+<section class="page" id="mesas">
+ <div class="heading">
+  <div><h1>Mesas</h1><p>Las cinco mesas de Café Lulú.</p></div>
+ </div>
+ <div class="notice">Estado ilustrativo. Se actualizará con los pedidos cuando conectemos Supabase.</div>
+ <div class="panel">
+  <div class="tables">
+   <div class="table busy"><div class="symbol">♟</div><strong>Mesa 1</strong><small>Ocupada</small></div>
+   <div class="table free"><div class="symbol">♙</div><strong>Mesa 2</strong><small>Disponible</small></div>
+   <div class="table busy"><div class="symbol">♟</div><strong>Mesa 3</strong><small>Ocupada</small></div>
+   <div class="table free"><div class="symbol">♙</div><strong>Mesa 4</strong><small>Disponible</small></div>
+   <div class="table free"><div class="symbol">♙</div><strong>Mesa 5</strong><small>Disponible</small></div>
+  </div>
+ </div>
+</section>
+
+<!-- PRODUCTOS -->
+<section class="page" id="productos">
+ <div class="heading">
+  <div><h1>Productos</h1><p>Menú, precios y control de stock.</p></div>
+  <button class="primary" onclick="alert('La edición se habilitará al conectar Supabase')">+ Agregar</button>
+ </div>
+ <div class="notice">Productos de ejemplo. Los precios y cantidades son ficticios.</div>
+ <div class="panel">
+  <div class="panel-head"><h3>Catálogo de productos</h3></div>
+  <div class="table-scroll">
+   <table>
+    <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th></tr></thead>
+    <tbody>
+     <tr><td><b>Espresso</b></td><td>Cafés</td><td>$2.000</td><td>35</td><td><span class="tag green">Disponible</span></td></tr>
+     <tr><td><b>Café con leche</b></td><td>Cafés</td><td>$3.500</td><td>28</td><td><span class="tag green">Disponible</span></td></tr>
+     <tr><td><b>Cappuccino</b></td><td>Cafés</td><td>$3.800</td><td>21</td><td><span class="tag green">Disponible</span></td></tr>
+     <tr><td><b>Medialuna</b></td><td>Pastelería</td><td>$2.000</td><td>4</td><td><span class="tag">Poco stock</span></td></tr>
+     <tr><td><b>Budín de chocolate</b></td><td>Pastelería</td><td>$3.700</td><td>0</td><td><span class="tag gray">Agotado</span></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- CAJA -->
+<section class="page" id="caja">
+ <div class="heading">
+  <div><h1>Caja</h1><p>Ventas y medios de pago.</p></div>
+ </div>
+ <div class="notice">Importes ficticios para la demostración.</div>
+ <div class="stats">
+  <div class="card"><small>Total del día</small><h2>$128.500</h2></div>
+  <div class="card"><small>Efectivo</small><h2>$72.500</h2></div>
+  <div class="card"><small>Mercado Pago</small><h2>$56.000</h2></div>
+  <div class="card"><small>Pendiente de cobro</small><h2>$8.500</h2></div>
+ </div>
+ <div class="panel">
+  <div class="panel-head"><h3>Últimos movimientos</h3></div>
+  <div class="table-scroll">
+   <table>
+    <thead><tr><th>Pedido</th><th>Medio de pago</th><th>Estado</th><th>Importe</th></tr></thead>
+    <tbody>
+     <tr><td>#1023</td><td>Efectivo</td><td><span class="tag green">Pagado</span></td><td>$7.200</td></tr>
+     <tr><td>#1022</td><td>Mercado Pago</td><td><span class="tag green">Pagado</span></td><td>$5.000</td></tr>
+     <tr><td>#1024</td><td>Mercado Pago</td><td><span class="tag">Pendiente</span></td><td>$8.500</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<p style="text-align:center;color:#aaa;font-size:11px;margin-top:30px">
+ Café Lulú · Panel administrativo · Prototipo visual
+</p>
+</div>
+</main>
+</div>
+
+<script>
+function openPage(name,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(name).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ const names={
+  inicio:'Inicio',pedidos:'Pedidos',mesas:'Mesas',
+  productos:'Productos',caja:'Caja'
+ };
+ document.getElementById('sectionName').textContent=names[name];
+}
+function openPageByName(name){
+ const buttons=document.querySelectorAll('.nav button');
+ const names=['inicio','pedidos','mesas','productos','caja'];
+ openPage(name,buttons[names.indexOf(name)]);
+}
+</script>
+</body>
+</html>
